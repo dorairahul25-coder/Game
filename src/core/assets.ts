@@ -66,6 +66,60 @@ export function spawnCharacter(rig: SoldierRig, tint: number): CharacterRig {
 }
 
 // ------------------------------------------------------------------
+// realistic car model (decimated ferrari.glb via scripts/build-car.mjs)
+// ------------------------------------------------------------------
+export interface CarRig {
+  template: THREE.Group
+  paint: THREE.MeshStandardMaterial
+  accent: THREE.MeshStandardMaterial
+  wheels: { name: string; front: boolean; pivot: THREE.Vector3 }[]
+  length: number
+  width: number
+  height: number
+  hubY: number // wheel radius in model space
+}
+
+export async function loadCar(): Promise<CarRig | null> {
+  try {
+    const gltf = await new Promise<any>((resolve, reject) => {
+      new GLTFLoader().load('models/car.glb', resolve, undefined, reject)
+    })
+    const template = gltf.scene as THREE.Group
+    let paint: THREE.MeshStandardMaterial | null = null
+    let accent: THREE.MeshStandardMaterial | null = null
+    template.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined
+      if (!m) return
+      if (m.name === 'paint') paint = m
+      if (m.name === 'paint2') accent = m
+      o.castShadow = true
+      o.receiveShadow = false
+    })
+    if (!paint || !accent) throw new Error('car.glb missing paint materials')
+    const wheels = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].map((name) => {
+      const n = template.getObjectByName(name)
+      if (!n) throw new Error('car.glb missing wheel ' + name)
+      return { name, front: name.endsWith('_fl') || name.endsWith('_fr'), pivot: n.position.clone() }
+    })
+    const bb = new THREE.Box3().setFromObject(template)
+    const size = bb.getSize(new THREE.Vector3())
+    return {
+      template,
+      paint,
+      accent,
+      wheels,
+      length: size.z,
+      width: size.x,
+      height: size.y,
+      hubY: wheels[0].pivot.y,
+    }
+  } catch (err) {
+    console.warn('car model failed to load, using procedural cars', err)
+    return null
+  }
+}
+
+// ------------------------------------------------------------------
 // procedural canvas textures (no binary image assets)
 // ------------------------------------------------------------------
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {

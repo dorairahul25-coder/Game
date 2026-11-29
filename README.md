@@ -17,7 +17,8 @@ Production: `npm run build && npm run preview`.
 | `Space` | jump (on foot) · handbrake (in car) |
 | `E` | enter / exit vehicle (carjacks occupied cars) |
 | Mouse | look · hold `RMB` to aim |
-| `LMB` | shoot pistol |
+| `LMB` | shoot (hold for auto weapons) |
+| `1 / 2 / 3` or `Q` | switch weapons (pistol / SMG / shotgun) |
 | Mouse wheel | camera zoom |
 | `Esc` | pause |
 | `P` | toggle performance mode |
@@ -28,15 +29,38 @@ Production: `npm run build && npm run preview`.
 | Planned feature | Status |
 |---|---|
 | Third-person character: walk, run, jump, enter/exit vehicle | ✅ animated skinned character (three.js Soldier.glb), Rapier kinematic character controller |
-| 2–3 drivable vehicles, arcade physics | ✅ 5 vehicle types (sedan/sports/taxi/van/police), raycast-suspension arcade physics in Rapier |
+| 2–3 drivable vehicles, arcade physics | ✅ realistic car model (decimated Ferrari glTF, 356k→52k tris) on all 5 vehicle types, raycast-suspension arcade physics in Rapier |
 | Roaming pedestrians + simple traffic | ✅ sidewalk-graph pedestrian AI with panic behaviour, lane-graph traffic with overtaking/honking |
 | Wanted level (1–3 stars) + police pursuit | ✅ heat system, cop cars spawn/pursue by road network, officers deploy on foot, busting, evaporation decay |
-| Pistol with hit detection | ✅ hitscan with tracers, muzzle flash, sparks, damage on peds/cops/vehicles, chain explosions |
+| Pistol with hit detection | ✅ 3 weapons (pistol/SMG/shotgun), hitscan with tracers, muzzle flash, sparks, damage on peds/cops/vehicles, chain explosions |
 | 3 short missions, minimap, HUD | ✅ COURIER / HOT WHEELS / HEAT RUN with timers, beacons, rotating GTA-style minimap, full HUD |
 | Day/night cycle | ✅ 8-minute day: moving sun/moon, sky-dome shader, dusk colours, lit windows, streetlights, headlights |
 | Real-looking characters (not squares/circles) | ✅ textured, skinned, animated humanoid characters (idle/walk/run, tinted variants) |
 | Loading < 15 s | ✅ ~1.9 MB gzipped total (code + Rapier WASM), one 2 MB model |
 | Post-processing, mobile support | ❌ deferred (plan's cut list) |
+
+## Headless smoke test
+
+`npm i` includes `@sparticuz/chromium` + `puppeteer-core`. With the dev server running:
+
+```bash
+node scripts/smoke-test.mjs
+```
+
+boots the game in headless Chromium (SwiftShader WebGL), then verifies: start screen,
+W movement, mouse-look, weapon switching, entering a car, driving distance, police
+pursuit spawn, and night-time brightness — with zero console errors expected.
+
+## Asset pipeline
+
+```bash
+node scripts/build-car.mjs   # ferrari.glb (Draco) -> public/models/car.glb (~52k tris)
+```
+
+Decodes the Draco-compressed source model, re-orients it (front=+Z, ground y=0,
+length 4.4 m), splits wheels into rotatable pivot nodes, and decimates body groups
+with `meshoptimizer` (simplify + sloppy pass). The runtime re-tints the `paint`
+material per vehicle and adds emissive lights, police lightbars and taxi signs.
 
 ## Architecture (mirrors the plan's module split)
 

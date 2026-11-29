@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <canvas id="game"></canvas>
+  <canvas id="game" tabindex="0"></canvas>
 
   <div id="hud" class="hidden">
     <div id="top-left">
@@ -51,6 +51,7 @@
         <div class="ctl"><b>E</b><span>enter &middot; exit vehicle</span></div>
         <div class="ctl"><b>Mouse</b><span>look &middot; aim</span></div>
         <div class="ctl"><b>LMB</b><span>shoot</span></div>
+        <div class="ctl"><b>1 / 2 / 3</b><span>switch guns</span></div>
         <div class="ctl"><b>Wheel</b><span>camera zoom</span></div>
         <div class="ctl"><b>P</b><span>performance mode</span></div>
         <div class="ctl"><b>Esc</b><span>pause</span></div>
@@ -65,7 +66,7 @@
       <div class="title small">PAUSED</div>
       <div id="resume-btn" class="menu-btn">RESUME</div>
       <div id="quality-btn" class="menu-btn">QUALITY: HIGH</div>
-      <div class="fine">WASD move &middot; Shift sprint &middot; Space jump &middot; E vehicle &middot; LMB shoot &middot; P quality &middot; F3 debug</div>
+      <div class="fine">WASD move &middot; Shift sprint &middot; Space jump &middot; E vehicle &middot; LMB shoot &middot; 1/2/3 guns &middot; P quality &middot; F3 debug</div>
     </div>
   </div>
 

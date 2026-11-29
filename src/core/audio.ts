@@ -108,27 +108,32 @@ export class AudioSys {
     if (on && this.sirO) this.sirO.frequency.setValueAtTime(730, t)
   }
 
-  gunshot() {
+  gunshot(kind: 'pistol' | 'smg' | 'shotgun' = 'pistol') {
     if (!this.ctx || !this.master) return
     const t = this.ctx.currentTime
     const src = this.noiseSource()
     if (!src) return
+    const params = kind === 'smg'
+      ? { freq: 950, dur: 0.09, vol: 0.34, boom: 200 }
+      : kind === 'shotgun'
+        ? { freq: 420, dur: 0.24, vol: 0.62, boom: 90 }
+        : { freq: 750, dur: 0.14, vol: 0.5, boom: 150 }
     const f = this.ctx.createBiquadFilter()
     f.type = 'bandpass'
-    f.frequency.value = 750
+    f.frequency.value = params.freq
     f.Q.value = 0.8
     const g = this.ctx.createGain()
-    g.gain.setValueAtTime(0.5, t)
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14)
+    g.gain.setValueAtTime(params.vol, t)
+    g.gain.exponentialRampToValueAtTime(0.001, t + params.dur)
     src.connect(f).connect(g).connect(this.master)
     src.start(t, Math.random())
-    src.stop(t + 0.16)
+    src.stop(t + params.dur + 0.02)
     const o = this.ctx.createOscillator()
     o.type = 'square'
-    o.frequency.setValueAtTime(150, t)
+    o.frequency.setValueAtTime(params.boom, t)
     o.frequency.exponentialRampToValueAtTime(55, t + 0.06)
     const og = this.ctx.createGain()
-    og.gain.setValueAtTime(0.3, t)
+    og.gain.setValueAtTime(0.28, t)
     og.gain.exponentialRampToValueAtTime(0.001, t + 0.07)
     o.connect(og).connect(this.master)
     o.start(t)

@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 import { spawnCharacter, type SoldierRig, type CharacterRig } from '../core/assets'
 
+/** Soldier.glb natively faces -Z; game convention is +Z, so add a PI offset. */
+export const MODEL_FACING = Math.PI
+
 /**
  * View for any humanoid: skinned soldier mesh + animation state
  * (idle/walk/run blending, death tip-over, optional pistol in hand).
@@ -75,7 +78,7 @@ export class CharacterView {
   }
 
   setYaw(yaw: number) {
-    this.rig.obj.rotation.y = yaw
+    this.rig.obj.rotation.y = yaw + MODEL_FACING
   }
 
   dispose(scene: THREE.Scene) {

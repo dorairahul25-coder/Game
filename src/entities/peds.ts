@@ -119,7 +119,7 @@ export class Ped {
     this.groundedHack = this.cc.computedGrounded()
 
     const np = this.body.translation()
-    this.view.obj.position.set(np.x, np.y - 0.85, np.z)
+    this.view.obj.position.set(np.x, np.y - 0.77, np.z)
     if (speed > 0.1) {
       this.yaw = dampAngle(this.yaw, yawFromDir(dx, dz), 8, h)
       this.view.setYaw(this.yaw)

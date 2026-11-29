@@ -3,7 +3,7 @@ import { G } from './core/ctx'
 import { Input } from './core/input'
 import { AudioSys } from './core/audio'
 import { initPhysics, raycast } from './core/physics'
-import { loadSoldier } from './core/assets'
+import { loadSoldier, loadCar } from './core/assets'
 import { buildCity } from './world/city'
 import { Sky } from './world/sky'
 import { Player } from './entities/player'
@@ -70,7 +70,10 @@ async function boot() {
   G.sky = new Sky(scene, renderer)
 
   setLoad(0.3, 'hiring actors…')
-  const rig = await loadSoldier((f) => setLoad(0.3 + f * 0.55, 'hiring actors…'))
+  const rig = await loadSoldier((f) => setLoad(0.3 + f * 0.45, 'hiring actors…'))
+
+  setLoad(0.78, 'delivering cars…')
+  G.carRig = await loadCar()
 
   G.player = new Player(rig)
   G.peds = new PedManager(rig)
@@ -87,7 +90,7 @@ async function boot() {
   const spawn = G.city.spawnPos
   const spots = [...G.city.parkingSpots]
     .sort((a, b) => dist2d(a.x, a.z, spawn.x, spawn.z) - dist2d(b.x, b.z, spawn.x, spawn.z))
-    .slice(0, 30)
+    .slice(0, 18)
   for (const s of spots) {
     new Vehicle(pick(['sedan', 'sedan', 'taxi', 'van', 'sports'] as const), s.x, 1.0, s.z, s.yaw, true)
   }
@@ -108,6 +111,9 @@ function begin() {
   G.hud.notify("Find the yellow beacon — that's the first job", 'good')
   G.hud.setHealth(G.player.hp)
   G.hud.setMoney(G.money)
+  G.hud.setWeapon('9MM PISTOL · ∞  [1/3]  (Q to switch)')
+  const canvas = document.getElementById('game') as HTMLCanvasElement
+  canvas.focus({ preventScroll: true })
   G.input.requestLock()
   document.getElementById('start')?.classList.add('hidden')
   document.getElementById('hud')?.classList.remove('hidden')
@@ -124,6 +130,8 @@ function resumeGame() {
   if (!G.paused) return
   G.paused = false
   G.audio.ensure()
+  const canvas = document.getElementById('game') as HTMLCanvasElement
+  canvas.focus({ preventScroll: true })
   document.getElementById('pause')?.classList.add('hidden')
   G.input.requestLock()
 }
@@ -147,8 +155,13 @@ function wireUI(canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer) {
   canvas.addEventListener('click', () => {
     if (G.playing && !G.paused) G.input.requestLock()
   })
+  // keep keyboard focus inside the game canvas (iframe/preview safety)
+  document.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }))
   window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && G.playing && !G.paused && !G.input.locked) pauseGame()
+    if (e.code === 'Escape' && G.playing) {
+      if (G.paused) resumeGame()
+      else pauseGame()
+    }
     if (e.code === 'KeyP' && G.playing) toggleQuality()
     if (e.code === 'F3') {
       G.debug = !G.debug
@@ -157,7 +170,11 @@ function wireUI(canvas: HTMLCanvasElement, renderer: THREE.WebGLRenderer) {
     }
   })
   document.addEventListener('pointerlockchange', () => {
-    if (G.playing && !G.paused && !G.input.locked) pauseGame()
+    // pause when the user Escapes out of an ACTIVE pointer lock only
+    if (G.playing && !G.paused && !G.input.locked && G.input.wasLocked && !G.input.suppressPause) {
+      G.input.wasLocked = false
+      pauseGame()
+    }
   })
   window.addEventListener('resize', () => {
     G.camera.aspect = window.innerWidth / window.innerHeight
@@ -256,14 +273,14 @@ function frame(now: number) {
       sim(STEP)
       acc -= STEP
       steps++
-      G.input.endFrame()
     }
-    if (steps === 0) G.input.endFrame()
+    if (steps > 0) G.input.endSim()
     updateCamera(dt)
   } else {
-    G.input.endFrame()
+    G.input.endSim()
     if (!G.playing) menuCamera()
   }
+  G.input.captureLook = G.playing && !G.paused
 
   if (G.playing && G.player) {
     G.combat.update(dt)
@@ -315,8 +332,13 @@ function frame(now: number) {
   }
 
   G.renderer.render(G.scene, G.camera)
+  // flush per-frame input accumulators after everything consumed them
+  G.input.endRender()
 }
 
 boot().catch((err) => {
   fatal('Failed to start', String(err?.stack ?? err))
 })
+
+// debug/testing hook (harmless in production)
+;(window as any).__G = G

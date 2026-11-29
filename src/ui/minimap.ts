@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { G } from '../core/ctx'
 import { HALF } from '../world/city'
+import { MODEL_FACING } from '../entities/character'
 
 const K = 1.0 // screen px per metre
 
@@ -86,7 +87,7 @@ export class Minimap {
     blip(G.city.hospitalPos.x, G.city.hospitalPos.z, '#dd4a4a', 4)
 
     // player arrow (points along facing relative to camera-up map)
-    const facing = player.vehicle ? player.vehicle.yaw : player.view.obj.rotation.y
+    const facing = player.vehicle ? player.vehicle.yaw : player.view.obj.rotation.y - MODEL_FACING
     const wx = Math.sin(facing)
     const wz = Math.cos(facing)
     const ax = wx * cosT - wz * sinT

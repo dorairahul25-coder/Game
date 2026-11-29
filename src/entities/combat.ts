@@ -9,6 +9,23 @@ import type { Ped } from './peds'
 interface Tracer { line: THREE.Line; mat: THREE.LineBasicMaterial; life: number }
 interface Spark { sprite: THREE.Sprite; mat: THREE.SpriteMaterial; life: number; vel: THREE.Vector3 }
 
+export interface WeaponDef {
+  name: string
+  dmg: number
+  cd: number
+  spread: number
+  pellets: number
+  auto: boolean
+  recoil: number
+  sound: 'pistol' | 'smg' | 'shotgun'
+}
+
+export const WEAPONS: WeaponDef[] = [
+  { name: '9MM PISTOL', dmg: 26, cd: 0.26, spread: 0.016, pellets: 1, auto: false, recoil: 0.014, sound: 'pistol' },
+  { name: 'SMG', dmg: 12, cd: 0.085, spread: 0.03, pellets: 1, auto: true, recoil: 0.008, sound: 'smg' },
+  { name: '12GA SHOTGUN', dmg: 11, cd: 0.85, spread: 0.055, pellets: 7, auto: false, recoil: 0.03, sound: 'shotgun' },
+]
+
 export class Combat {
   private tracers: Tracer[] = []
   private sparks: Spark[] = []
@@ -19,6 +36,7 @@ export class Combat {
   private boomT = 0
   private shootCd = 0
   private fireAcc = 0
+  weaponIdx = 0
   private sparkTex: THREE.Texture
   private fireTex: THREE.Texture
 
@@ -50,13 +68,31 @@ export class Combat {
     return { sprite, mat, life: 0, vel: new THREE.Vector3() }
   }
 
-  /** player pistol (hold LMB, fires toward the crosshair) */
+  /** weapon switching + shooting (per-frame, real dt) */
   playerTryShoot(dt: number) {
     this.shootCd -= dt
     const player = G.player
+    const input = G.input
     if (!G.playing || G.paused || !player.alive || player.state !== 'foot') return
-    if (!G.input.lmb || this.shootCd > 0) return
-    this.shootCd = 0.26
+
+    // switch weapons: 1/2/3 direct, Q cycles (frame edges — sim clears justPressed)
+    let switchTo = -1
+    if (input.pressedFrame('Digit1')) switchTo = 0
+    if (input.pressedFrame('Digit2')) switchTo = 1
+    if (input.pressedFrame('Digit3')) switchTo = 2
+    if (input.pressedFrame('KeyQ')) switchTo = (this.weaponIdx + 1) % WEAPONS.length
+    if (switchTo >= 0 && switchTo !== this.weaponIdx) {
+      this.weaponIdx = switchTo
+      this.shootCd = 0.24
+      G.hud.setWeapon(`${WEAPONS[this.weaponIdx].name} · ∞  [${this.weaponIdx + 1}/${WEAPONS.length}]`)
+      G.hud.notify(WEAPONS[this.weaponIdx].name)
+      G.audio.hitmarker()
+    }
+
+    const w = WEAPONS[this.weaponIdx]
+    if (!input.lmb || this.shootCd > 0) return
+    if (!w.auto && !input.lmbEdge) return
+    this.shootCd = w.cd
 
     const camDir = new THREE.Vector3()
     G.camera.getWorldDirection(camDir)
@@ -66,18 +102,22 @@ export class Combat {
 
     const muzzle = new THREE.Vector3()
     player.muzzleWorld(muzzle)
-    const dir = aimPoint.sub(muzzle).normalize()
-    const spread = player.aiming ? 0.008 : player.speedNow > 4 ? 0.028 : 0.016
-    dir.x += rand(-spread, spread)
-    dir.y += rand(-spread, spread) * 0.6
-    dir.z += rand(-spread, spread)
-    dir.normalize()
-    this.fire(muzzle, dir, 26, true)
-    G.camPitch += 0.014
+    const baseDir = aimPoint.sub(muzzle).normalize()
+    const spreadMul = (player.aiming ? 0.5 : 1) * (player.speedNow > 4 ? 1.7 : 1)
+    for (let p = 0; p < w.pellets; p++) {
+      const dir = baseDir.clone()
+      const s = w.spread * spreadMul
+      dir.x += rand(-s, s)
+      dir.y += rand(-s, s) * 0.6
+      dir.z += rand(-s, s)
+      dir.normalize()
+      this.fire(muzzle, dir, w.dmg, true)
+    }
+    G.camPitch += w.recoil
     this.muzzleT = 0.06
     this.muzzleLight.position.copy(muzzle)
     this.spawnSpark(muzzle, new THREE.Vector3(), 0.5, 0xffe2a0)
-    G.audio.gunshot()
+    G.audio.gunshot(w.sound)
     G.police.crime(0.12, muzzle)
     G.peds.panicAt(muzzle, 15)
   }

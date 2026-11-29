@@ -4,6 +4,7 @@ import type { Input } from './input'
 import type { AudioSys } from './audio'
 import type { City } from '../world/city'
 import type { Sky } from '../world/sky'
+import type { CarRig } from './assets'
 import type { Player } from '../entities/player'
 import type { PedManager } from '../entities/peds'
 import type { TrafficManager } from '../entities/traffic'
@@ -28,6 +29,7 @@ export interface Ctx {
   audio: AudioSys
   city: City
   sky: Sky
+  carRig: CarRig | null
   player: Player
   peds: PedManager
   traffic: TrafficManager

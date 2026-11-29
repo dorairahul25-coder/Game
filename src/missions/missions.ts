@@ -47,7 +47,7 @@ export class MissionManager {
     const pc = blockCenter(PARKING_BLOCK[0], PARKING_BLOCK[1])
     this.missionCar = new Vehicle('sports', pc.x + 18, 1.0, pc.z - 28, Math.PI / 2, true)
     this.missionCar.missionCar = true
-    ;(this.missionCar.bodyMesh.material as THREE.MeshStandardMaterial).color.setHex(0xc41f1f)
+    if (this.missionCar.paintMat) this.missionCar.paintMat.color.setHex(0xc41f1f)
 
     this.defs = [
       {

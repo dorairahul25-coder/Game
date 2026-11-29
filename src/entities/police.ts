@@ -221,7 +221,7 @@ export class PoliceSystem {
   }
 
   private spawnOfficer(carPos: THREE.Vector3): Ped {
-    const ped = new Ped(this.rig!, 0x2e4a78, carPos.x + rand(-1.5, 1.5), carPos.z + rand(-1.5, 1.5), G.scene, true)
+    const ped = new Ped(this.rig!, 0x1d3f8f, carPos.x + rand(-1.5, 1.5), carPos.z + rand(-1.5, 1.5), G.scene, true)
     ped.state = 'chase'
     return ped
   }

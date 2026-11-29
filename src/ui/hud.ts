@@ -1,6 +1,7 @@
 export class Hud {
   private healthBar: HTMLElement
   private money: HTMLElement
+  private weaponEl: HTMLElement
   private stars: HTMLElement
   private starEls: HTMLElement[]
   private clock: HTMLElement
@@ -19,6 +20,7 @@ export class Hud {
   constructor() {
     this.healthBar = document.getElementById('health-bar')!
     this.money = document.getElementById('money')!
+    this.weaponEl = document.getElementById('weapon')!
     this.stars = document.getElementById('stars')!
     this.starEls = [0, 1, 2].map((i) => document.getElementById(`star${i}`)!)
     this.clock = document.getElementById('clock')!
@@ -45,6 +47,10 @@ export class Hud {
 
   setMoney(m: number) {
     this.money.textContent = `$${Math.round(m)}`
+  }
+
+  setWeapon(text: string) {
+    this.weaponEl.textContent = text
   }
 
   setStars(n: number, flash = false) {

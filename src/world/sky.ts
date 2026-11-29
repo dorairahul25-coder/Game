@@ -106,25 +106,25 @@ export class Sky {
     } else {
       // moon: opposite the sun
       this.sun.position.set(focus.x - sunDir.x * 190, focus.y + 120, focus.z - sunDir.z * 190)
-      this.sun.color.set(0x8fa4d8)
-      this.sun.intensity = 0.22
+      this.sun.color.set(0x9fb2e8)
+      this.sun.intensity = 1.05
     }
     this.sun.target.position.copy(focus)
     this.sun.target.updateMatrixWorld()
 
-    this.hemi.intensity = 0.22 + 0.9 * d
+    this.hemi.intensity = 0.62 + 0.85 * d
     this.hemi.color.copy(this.u.topColor.value as THREE.Color).lerp(new THREE.Color(0xbfd4e8), 0.5)
 
     const fog = scene.fog as THREE.Fog | null
     if (fog) fog.color.copy(this.u.botColor.value as THREE.Color).multiplyScalar(0.92)
 
-    renderer.toneMappingExposure = 0.62 + 0.5 * d
+    renderer.toneMappingExposure = 1.0 + 0.3 * d
 
     // emissive things come alive at night
     const n = this.night
-    for (const m of sharedMats.windowMats) m.emissiveIntensity = n * 1.15
-    sharedMats.streetHead.emissiveIntensity = n * 3.2
-    sharedMats.headlight.emissiveIntensity = 0.25 + n * 2.6
-    sharedMats.taillight.emissiveIntensity = 0.15 + n * 2.0
+    for (const m of sharedMats.windowMats) m.emissiveIntensity = n * 1.35
+    sharedMats.streetHead.emissiveIntensity = n * 4.5
+    sharedMats.headlight.emissiveIntensity = 0.3 + n * 2.6
+    sharedMats.taillight.emissiveIntensity = 0.2 + n * 2.0
   }
 }
