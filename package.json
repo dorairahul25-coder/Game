@@ -1,0 +1,21 @@
+{
+  "name": "mini-heat",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Small-scale open-world GTA-style browser game (three.js + Rapier3D WASM physics)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

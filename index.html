@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MINI HEAT — pocket open world</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="top-left">
+      <div id="health-wrap"><div id="health-bar"></div></div>
+      <div id="money">$0</div>
+      <div id="weapon">9MM &middot; &infin;</div>
+    </div>
+    <div id="stars">
+      <span class="star" id="star0">&#9733;</span>
+      <span class="star" id="star1">&#9733;</span>
+      <span class="star" id="star2">&#9733;</span>
+    </div>
+    <div id="clock">10:00</div>
+    <canvas id="minimap" width="360" height="360"></canvas>
+    <div id="mission-panel" class="hidden">
+      <div id="mission-title">MISSION</div>
+      <div id="mission-text"></div>
+      <div id="mission-timer"></div>
+    </div>
+    <div id="notifs"></div>
+    <div id="crosshair"></div>
+    <div id="hint" class="hidden"></div>
+    <div id="objective-dist" class="hidden"></div>
+  </div>
+
+  <div id="loading">
+    <div id="load-title">MINI HEAT</div>
+    <div class="load-sub">a pocket open world</div>
+    <div id="load-bar"><div id="load-fill"></div></div>
+    <div id="load-text">warming up&hellip;</div>
+  </div>
+
+  <div id="start" class="hidden">
+    <div class="panel">
+      <div class="title">MINI HEAT</div>
+      <div class="sub">one square kilometre of trouble</div>
+      <div class="controls-grid">
+        <div class="ctl"><b>W A S D</b><span>move / drive</span></div>
+        <div class="ctl"><b>Shift</b><span>sprint</span></div>
+        <div class="ctl"><b>Space</b><span>jump / handbrake</span></div>
+        <div class="ctl"><b>E</b><span>enter &middot; exit vehicle</span></div>
+        <div class="ctl"><b>Mouse</b><span>look &middot; aim</span></div>
+        <div class="ctl"><b>LMB</b><span>shoot</span></div>
+        <div class="ctl"><b>Wheel</b><span>camera zoom</span></div>
+        <div class="ctl"><b>P</b><span>performance mode</span></div>
+        <div class="ctl"><b>Esc</b><span>pause</span></div>
+      </div>
+      <div id="start-btn">CLICK TO PLAY</div>
+      <div class="fine">If mouse capture is unavailable in this preview, hold <b>Right Mouse</b> to look around.</div>
+    </div>
+  </div>
+
+  <div id="pause" class="hidden">
+    <div class="panel">
+      <div class="title small">PAUSED</div>
+      <div id="resume-btn" class="menu-btn">RESUME</div>
+      <div id="quality-btn" class="menu-btn">QUALITY: HIGH</div>
+      <div class="fine">WASD move &middot; Shift sprint &middot; Space jump &middot; E vehicle &middot; LMB shoot &middot; P quality &middot; F3 debug</div>
+    </div>
+  </div>
+
+  <div id="death" class="hidden"><div id="death-text">WASTED</div><div id="death-sub"></div></div>
+
+  <div id="debug" class="hidden"></div>
+  <div id="fatal" class="hidden"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
